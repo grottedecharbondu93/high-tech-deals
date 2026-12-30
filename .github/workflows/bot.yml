@@ -28,13 +28,22 @@ jobs:
       - name: Lancer le bot
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          RSS_FEEDS_JSON: ${{ secrets.RSS_FEEDS_JSON }}
         run: python bot.py
 
-      - name: Sauvegarder les annonces detectees
+      - name: Tester Discord
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          curl -fsS -H "Content-Type: application/json" \
+          -d '{"content":"🚀 High-Tech Deals : connexion Discord réussie !"}' \
+          "$DISCORD_WEBHOOK_URL"
+
+      - name: Sauvegarder les annonces
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add seen.json
-          git diff --cached --quiet || git commit -m "Mise a jour des annonces detectees"
+          git diff --cached --quiet || git commit -m "Mise a jour annonces"
           git push
+          
